@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Финансовая модель · Мерч через Яндекс Музыку</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid #1e1e1e}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-name{font-size:15px;font-weight:500}
+.logo-sub{font-size:12px;color:#555;margin-top:2px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:1.25rem;align-items:start}
+.sidebar{display:flex;flex-direction:column;gap:.85rem}
+.card{background:#111;border:1px solid #1e1e1e;border-radius:12px;padding:1.1rem 1.25rem}
+.ct{font-size:10px;font-weight:500;color:#444;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.9rem}
+.sr{margin-bottom:11px}.sr:last-child{margin-bottom:0}
+.sl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;gap:6px}
+.nm{font-size:12px;color:#777;flex:1;line-height:1.4}
+.vl{font-size:12px;font-weight:500;color:#fff;white-space:nowrap;min-width:48px;text-align:right}
+.fn{font-size:10px;color:#3a3a3a;margin-top:2px}
+input[type=range]{width:100%;height:3px;-webkit-appearance:none;appearance:none;background:#2a2a2a;border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#ffdb4d}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#ffdb4d;border:none}
+.rpanel{display:flex;flex-direction:column;gap:.85rem}
+.mcg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:.85rem}
+.mc{background:#0d0d0d;border:1px solid #1a1a1a;border-radius:10px;padding:10px 12px}
+.mc.hl{border-color:#ffdb4d33}
+.ml{font-size:10px;color:#444;margin-bottom:3px}
+.mv{font-size:20px;font-weight:500;line-height:1.2;color:#fff}
+.ms{font-size:10px;color:#444;margin-top:2px}
+.pos{color:#4fc97a}.neg{color:#ff5c5c}.acc{color:#ffdb4d}
+.hint{font-size:11px;color:#333;background:#0d0d0d;padding:8px 10px;border-radius:8px;border:1px solid #1a1a1a;line-height:1.5}
+.hint b{color:#555}
+.tbar{display:flex;gap:2px;margin-bottom:1rem;background:#0d0d0d;padding:3px;border-radius:8px;width:fit-content}
+.tb{padding:5px 14px;font-size:12px;border:none;border-radius:6px;background:transparent;color:#444;cursor:pointer;font-family:inherit}
+.tb:hover{color:#aaa}
+.tb.active{background:#1e1e1e;color:#fff;font-weight:500}
+.tc{display:none}.tc.active{display:block}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#444;margin-bottom:10px}
+.leg span{display:flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.pt{width:100%;border-collapse:collapse;font-size:12px}
+.pt th{text-align:left;font-size:10px;font-weight:500;color:#333;padding:5px 8px;border-bottom:1px solid #1e1e1e;text-transform:uppercase;letter-spacing:.05em}
+.pt td{padding:6px 8px;border-bottom:1px solid #161616;color:#aaa}
+.pt tr.sub td{background:#0d0d0d;color:#fff;font-weight:500}
+.pt tr.ind td:first-child{padding-left:22px;color:#444}
+.pt tr:last-child td{border-bottom:none}
+.chain{display:flex;flex-direction:column;gap:5px}
+.cr{display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:8px;background:#0d0d0d;border:1px solid #161616}
+.cr.main{background:#141400;border-color:#ffdb4d33}
+.cr .lb{flex:1;font-size:12px;color:#555}
+.cr.main .lb{color:#ccc;font-weight:500}
+.cr .yr{min-width:68px;text-align:right;font-size:12px;font-weight:500;color:#fff}
+.info-box{background:#0d0d0d;border:1px solid #1e1e1e;border-radius:10px;padding:12px 14px;font-size:11px;color:#555;line-height:1.9}
+.info-box b{color:#888}
+.formula{font-family:monospace;font-size:11px;color:#ffdb4d;background:#1a1400;padding:2px 7px;border-radius:4px;display:inline-block;margin:2px 0}
+.note{font-size:11px;color:#333;border-left:2px solid #ffdb4d33;padding-left:8px;margin-top:10px;line-height:1.6}
+.xbtn{display:flex;align-items:center;gap:6px;background:#1a1a00;border:1px solid #ffdb4d44;color:#ffdb4d;font-size:12px;padding:7px 16px;border-radius:8px;cursor:pointer;font-family:inherit}
+.xbtn:hover{background:#222200}
+footer{text-align:center;font-size:11px;color:#222;padding:2rem 0;margin-top:1.5rem;border-top:1px solid #151515}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.mcg{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M18 2L20.9 10.8L30.2 7.8L24.2 15.2L32 18L24.2 20.8L30.2 28.2L20.9 25.2L18 34L15.1 25.2L5.8 28.2L11.8 20.8L4 18L11.8 15.2L5.8 7.8L15.1 10.8Z" fill="#ffdb4d"/>
+    </svg>
+    <div>
+      <div class="logo-name">Яндекс Музыка · Мерч</div>
+      <div class="logo-sub">Финансовая модель · 3 года · руб.</div>
+    </div>
+  </div>
+  <button class="xbtn" id="exportBtn">↓ Скачать Excel</button>
+</header>
+
+<div class="grid">
+<div class="sidebar">
+
+  <div class="card">
+    <p class="ct">Аудитория</p>
+    <div class="sr"><div class="sl"><span class="nm">MAU, млн</span><span class="vl" id="v-mau">20</span></div><input type="range" id="s-mau" min="10" max="40" step="1" value="20"><p class="fn">Все кто открыл приложение хотя бы раз за месяц</p></div>
+    <div class="sr"><div class="sl"><span class="nm">Рост MAU в год, %</span><span class="vl" id="v-mg">8</span></div><input type="range" id="s-mg" min="0" max="25" step="1" value="8"></div>
+    <div class="sr"><div class="sl"><span class="nm">Активные слушатели, % от MAU</span><span class="vl" id="v-as">28</span></div><input type="range" id="s-as" min="10" max="50" step="1" value="28"><p class="fn">Регулярно слушают и видят мерч</p></div>
+  </div>
+
+  <div class="card">
+    <p class="ct">Артисты и охват</p>
+    <div class="sr"><div class="sl"><span class="nm">Артистов на платформе, тыс.</span><span class="vl" id="v-atot">80</span></div><input type="range" id="s-atot" min="20" max="200" step="5" value="80"></div>
+    <div class="sr">
+      <div class="sl"><span class="nm">Подключено артистов Y1, %</span><span class="vl acc" id="v-ay1">3</span></div>
+      <input type="range" id="s-ay1" min="0.5" max="100" step="0.5" value="3">
+      <p class="fn">Охват аудитории Y1: <span id="cov1">—</span>%</p>
+    </div>
+    <div class="sr">
+      <div class="sl"><span class="nm">Подключено артистов Y3, %</span><span class="vl acc" id="v-ay3">12</span></div>
+      <input type="range" id="s-ay3" min="0.5" max="100" step="0.5" value="12">
+      <p class="fn">Охват аудитории Y3: <span id="cov3">—</span>%</p>
+    </div>
+    <div class="sr"><div class="sl"><span class="nm">Среднее любимых артистов у слушателя</span><span class="vl" id="v-fav">5</span></div><input type="range" id="s-fav" min="2" max="10" step="1" value="5"><p class="fn">Чем больше — тем выше охват при том же % артистов</p></div>
+  </div>
+
+  <div class="card">
+    <p class="ct">Транзакция</p>
+    <div class="sr"><div class="sl"><span class="nm">Конверсия активного → покупка, %</span><span class="vl" id="v-cv">0.8</span></div><input type="range" id="s-cv" min="0.1" max="3" step="0.1" value="0.8"></div>
+    <div class="sr"><div class="sl"><span class="nm">Средний чек, руб.</span><span class="vl" id="v-aov">2 200</span></div><input type="range" id="s-aov" min="800" max="5000" step="100" value="2200"></div>
+    <div class="sr"><div class="sl"><span class="nm">Заказов на покупателя в год</span><span class="vl" id="v-ord">1.3</span></div><input type="range" id="s-ord" min="1" max="5" step="0.1" value="1.3"></div>
+  </div>
+
+  <div class="card">
+    <p class="ct">Распределение GMV</p>
+    <div class="sr"><div class="sl"><span class="nm">Комиссия ЯМ, % от GMV</span><span class="vl acc" id="v-ya">15</span></div><input type="range" id="s-ya" min="5" max="25" step="1" value="15"></div>
+    <div class="sr"><div class="sl"><span class="nm">Себестоимость товара, % от GMV</span><span class="vl" id="v-cogs">35</span></div><input type="range" id="s-cogs" min="15" max="55" step="1" value="35"></div>
+    <div class="sr"><div class="sl"><span class="nm">Логистика + фулфилмент, % от GMV</span><span class="vl" id="v-log">12</span></div><input type="range" id="s-log" min="3" max="20" step="1" value="12"></div>
+    <div class="sr"><div class="sl"><span class="nm">Роялти артисту, % от GMV</span><span class="vl" id="v-art">8</span></div><input type="range" id="s-art" min="2" max="20" step="1" value="8"></div>
+  </div>
+
+  <div class="card">
+    <p class="ct">Операционные расходы</p>
+    <p class="fn" style="margin-bottom:9px;color:#333">Производство и фулфилмент уже есть — только инкрементальный opex</p>
+    <div class="sr"><div class="sl"><span class="nm">Opex год 1, млн руб.</span><span class="vl" id="v-op1">8</span></div><input type="range" id="s-op1" min="2" max="30" step="1" value="8"><p class="fn">Колл-центр, интеграция, доп. команда</p></div>
+    <div class="sr"><div class="sl"><span class="nm">Рост Opex в год, %</span><span class="vl" id="v-opg">12</span></div><input type="range" id="s-opg" min="0" max="40" step="1" value="12"></div>
+  </div>
+
+</div>
+
+<div class="rpanel">
+  <div class="card" style="padding:.9rem 1.25rem 1rem">
+    <div class="mcg" id="mcards"></div>
+    <div class="hint">GMV − комиссия ЯМ − себестоимость − логистика − роялти = <b>валовая прибыль</b> − Opex = <b style="color:#ffdb4d">EBITDA</b></div>
+  </div>
+
+  <div class="card">
+    <div class="tbar">
+      <button class="tb active" onclick="st('rev',this)">Выручка</button>
+      <button class="tb" onclick="st('pnl',this)">P&L</button>
+      <button class="tb" onclick="st('chain',this)">Разбивка Y1</button>
+      <button class="tb" onclick="st('gmv',this)">Как считается GMV</button>
+    </div>
+
+    <div id="tc-rev" class="tc active">
+      <div class="leg">
+        <span><span class="dot" style="background:#ffdb4d"></span>GMV</span>
+        <span><span class="dot" style="background:#4fc97a"></span>Валовая прибыль</span>
+        <span><span class="dot" style="background:#4fc97a44;border:1px solid #4fc97a"></span>EBITDA +</span>
+        <span><span class="dot" style="background:#ff5c5c44;border:1px solid #ff5c5c"></span>EBITDA −</span>
+      </div>
+      <div style="position:relative;height:270px">
+        <canvas id="cRev" role="img" aria-label="GMV, валовая прибыль и EBITDA по годам">Данные по годам.</canvas>
+      </div>
+    </div>
+
+    <div id="tc-pnl" class="tc">
+      <div style="overflow-x:auto"><table class="pt" id="tPnl"></table></div>
+    </div>
+
+    <div id="tc-chain" class="tc">
+      <div class="chain" id="chainY1"></div>
+    </div>
+
+    <div id="tc-gmv" class="tc">
+      <div class="info-box">
+        <b style="color:#ffdb4d;font-size:12px">Логика расчёта GMV — шаг за шагом</b><br><br>
+        <b>Шаг 1. Активная аудитория</b><br>
+        <span class="formula">Активные = MAU × % активных слушателей</span><br>
+        Из всех кто открыл приложение, только часть регулярно слушает и замечает мерч.<br><br>
+        <b>Шаг 2. Охват артистов</b><br>
+        <span class="formula">Охват = 1 − (1 − adoption%)^N</span><br>
+        У каждого слушателя ~N любимых артистов. Охват = вероятность что хотя бы один подключён. При 3% артистов и N=5 → охват 14%. При 12% → охват 46%.<br><br>
+        <b>Шаг 3. Покупатели</b><br>
+        <span class="formula">Покупатели = Активные × охват × конверсия%</span><br>
+        Только охваченная аудитория может купить мерч.<br><br>
+        <b>Шаг 4. GMV</b><br>
+        <span class="formula">GMV = Покупатели × средний чек × заказов в год</span><br>
+        Итоговый денежный оборот.<br><br>
+        <div class="note">Модель можно усложнить детализацией по сегментам артистов: начинающие, первая аудитория, фрешмены, звёзды, суперзвёзды — с отдельной конверсией и чеком для каждого. Это версия 2.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>Финансовая модель · мерч через Яндекс Музыку</footer>
+</div>
+
+<script>
+const SP={mau:'s-mau',mg:'s-mg',as:'s-as',atot:'s-atot',ay1:'s-ay1',ay3:'s-ay3',fav:'s-fav',cv:'s-cv',aov:'s-aov',ord:'s-ord',ya:'s-ya',cogs:'s-cogs',log:'s-log',art:'s-art',op1:'s-op1',opg:'s-opg'};
+const OP={mau:'v-mau',mg:'v-mg',as:'v-as',atot:'v-atot',ay1:'v-ay1',ay3:'v-ay3',fav:'v-fav',cv:'v-cv',aov:'v-aov',ord:'v-ord',ya:'v-ya',cogs:'v-cogs',log:'v-log',art:'v-art',op1:'v-op1',opg:'v-opg'};
+
+function gp(){const p={};Object.keys(SP).forEach(k=>p[k]=parseFloat(document.getElementById(SP[k]).value));return p}
+function coverage(a,f){return 1-Math.pow(1-a/100,f)}
+
+function calc(p){
+  return[1,2,3].map(y=>{
+    const mau=p.mau*Math.pow(1+p.mg/100,y-1);
+    const active=mau*(p.as/100);
+    const adopt=p.ay1+(p.ay3-p.ay1)*(y-1)/2;
+    const cov=coverage(adopt,p.fav);
+    const buyers=active*1e6*cov*(p.cv/100);
+    const gmv=buyers*p.ord*p.aov/1e6;
+    const ya=gmv*(p.ya/100);
+    const cogs=gmv*(p.cogs/100);
+    const log=gmv*(p.log/100);
+    const art=gmv*(p.art/100);
+    const gross=gmv-ya-cogs-log-art;
+    const opex=p.op1*Math.pow(1+p.opg/100,y-1);
+    const ebitda=gross-opex;
+    const margin=gmv>0?gross/gmv*100:0;
+    return{y,mau,active,adopt,cov,buyers,gmv,ya,cogs,log,art,gross,opex,ebitda,margin};
+  });
+}
+
+function r(n){return Math.round(n)}
+function r1(n){return Math.round(n*10)/10}
+function rm(n){return r(n)+' млн'}
+
+let cR=null;
+
+function renderCards(d){
+  const y1=d[0],y3=d[2];
+  document.getElementById('mcards').innerHTML=
+    `<div class="mc hl"><p class="ml">GMV год 1</p><p class="mv acc">${rm(y1.gmv)}</p><p class="ms">оборот</p></div>`+
+    `<div class="mc"><p class="ml">Валовая прибыль Y1</p><p class="mv pos">${rm(y1.gross)}</p><p class="ms">маржа ${r1(y1.margin)}%</p></div>`+
+    `<div class="mc"><p class="ml">EBITDA год 1</p><p class="mv ${y1.ebitda>=0?'pos':'neg'}">${rm(y1.ebitda)}</p><p class="ms">${y1.ebitda>=0?'прибыль':'убыток'}</p></div>`+
+    `<div class="mc"><p class="ml">Покупателей Y1</p><p class="mv">${r(y1.buyers/1000)} тыс.</p><p class="ms">уник./год</p></div>`+
+    `<div class="mc"><p class="ml">GMV год 3</p><p class="mv acc" style="font-size:17px">${rm(y3.gmv)}</p><p class="ms">оборот</p></div>`+
+    `<div class="mc"><p class="ml">EBITDA год 3</p><p class="mv ${y3.ebitda>=0?'pos':'neg'}" style="font-size:17px">${rm(y3.ebitda)}</p><p class="ms">${y3.ebitda>=0?'прибыль':'убыток'}</p></div>`;
+}
+
+function renderChartRev(d){
+  if(cR)cR.destroy();
+  cR=new Chart(document.getElementById('cRev'),{
+    type:'bar',
+    data:{labels:['Год 1','Год 2','Год 3'],datasets:[
+      {label:'GMV',data:d.map(x=>r1(x.gmv)),backgroundColor:'#ffdb4d',borderRadius:5},
+      {label:'Вал. прибыль',data:d.map(x=>r1(x.gross)),backgroundColor:'#4fc97a',borderRadius:5},
+      {label:'EBITDA',data:d.map(x=>r1(x.ebitda)),backgroundColor:d.map(x=>x.ebitda>=0?'#4fc97a33':'#ff5c5c33'),borderColor:d.map(x=>x.ebitda>=0?'#4fc97a':'#ff5c5c'),borderWidth:1.5,borderRadius:5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{
+        y:{ticks:{callback:v=>v+' млн',font:{size:11},color:'#555'},grid:{color:'#1a1a1a'},border:{color:'#222'}},
+        x:{grid:{display:false},ticks:{color:'#666'},border:{color:'#222'}}
+      }
+    }
+  });
+}
+
+function renderPnl(d){
+  let h='<thead><tr><th style="width:46%">Статья</th><th>Год 1</th><th>Год 2</th><th>Год 3</th></tr></thead><tbody>';
+  function row(lbl,fn,sub,ind){
+    h+=`<tr class="${sub?'sub':''}"><td style="${ind?'padding-left:22px;color:#444':''}">${lbl}</td>`;
+    d.forEach(x=>{const v=fn(x);let cc=lbl==='EBITDA'?(v>=0?'pos':'neg'):'';h+=`<td class="${cc}">${rm(v)}</td>`});
+    h+='</tr>';
+  }
+  row('GMV (оборот мерча)',x=>x.gmv);
+  row('Комиссия ЯМ',x=>x.ya,false,true);
+  row('Себестоимость товара',x=>x.cogs,false,true);
+  row('Логистика + фулфилмент',x=>x.log,false,true);
+  row('Роялти артистам',x=>x.art,false,true);
+  row('Валовая прибыль',x=>x.gross,true);
+  row('Операционные расходы',x=>x.opex,false,true);
+  row('EBITDA',x=>x.ebitda,true);
+  h+='<tr><td colspan="4" style="font-size:10px;color:#2a2a2a;padding:5px 8px">* млн руб., округлено</td></tr></tbody>';
+  document.getElementById('tPnl').innerHTML=h;
+}
+
+function renderChain(d){
+  const x=d[0];
+  const rows=[
+    {lbl:'GMV (оборот мерча)',val:x.gmv,main:true},
+    {lbl:'− Комиссия Яндекс Музыки',val:x.ya},
+    {lbl:'− Себестоимость товара',val:x.cogs},
+    {lbl:'− Логистика и фулфилмент',val:x.log},
+    {lbl:'− Роялти артистам',val:x.art},
+    {lbl:'= Валовая прибыль',val:x.gross,main:true},
+    {lbl:'− Операционные расходы',val:x.opex},
+    {lbl:'= EBITDA',val:x.ebitda,main:true,eb:true},
+  ];
+  document.getElementById('chainY1').innerHTML=rows.map(r=>{
+    const vc=r.eb?(r.val>=0?'pos':'neg'):(r.main?'acc':'');
+    return`<div class="cr${r.main?' main':''}"><span class="lb">${r.lbl}</span><span class="yr ${vc}">${rm(r.val)}</span></div>`;
+  }).join('');
+}
+
+function updateCoverage(p){
+  document.getElementById('cov1').textContent=r1(coverage(p.ay1,p.fav)*100);
+  document.getElementById('cov3').textContent=r1(coverage(p.ay3,p.fav)*100);
+}
+
+function recalc(){
+  const p=gp();
+  const d=calc(p);
+  updateCoverage(p);
+  renderCards(d);
+  renderChartRev(d);
+  renderPnl(d);
+  renderChain(d);
+}
+
+Object.keys(SP).forEach(k=>{
+  const el=document.getElementById(SP[k]);
+  const out=document.getElementById(OP[k]);
+  el.addEventListener('input',()=>{
+    out.textContent=k==='aov'?Number(el.value).toLocaleString('ru'):el.value;
+    recalc();
+  });
+});
+
+function st(name,btn){
+  document.querySelectorAll('.tc').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tb').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tc-'+name).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(recalc,30);
+}
+
+document.getElementById('exportBtn').addEventListener('click',function(){
+  const p=gp();
+  const d=calc(p);
+  const WB=XLSX.utils.book_new();
+
+  const A=[
+    ['ДОПУЩЕНИЯ','Значение'],
+    ['',''],
+    ['Аудитория',''],
+    ['MAU год 1, млн',p.mau],
+    ['Рост MAU в год, %',p.mg],
+    ['Активные слушатели, % от MAU',p.as],
+    ['',''],
+    ['Артисты',''],
+    ['Артистов на платформе, тыс.',p.atot],
+    ['Подключено артистов Y1, %',p.ay1],
+    ['Подключено артистов Y3, %',p.ay3],
+    ['Среднее любимых артистов у слушателя (N)',p.fav],
+    ['',''],
+    ['Транзакция',''],
+    ['Конверсия активного в покупку, %',p.cv],
+    ['Средний чек, руб.',p.aov],
+    ['Заказов на покупателя в год',p.ord],
+    ['',''],
+    ['Распределение GMV',''],
+    ['Комиссия ЯМ, % от GMV',p.ya],
+    ['Себестоимость товара, % от GMV',p.cogs],
+    ['Логистика + фулфилмент, % от GMV',p.log],
+    ['Роялти артисту, % от GMV',p.art],
+    ['',''],
+    ['Opex',''],
+    ['Opex год 1, млн руб.',p.op1],
+    ['Рост Opex в год, %',p.opg],
+  ];
+  const ws1=XLSX.utils.aoa_to_sheet(A);
+  ws1['!cols']=[{wch:44},{wch:16}];
+  XLSX.utils.book_append_sheet(WB,ws1,'Допущения');
+
+  const G=[
+    ['РАСЧЁТ GMV','Год 1','Год 2','Год 3'],
+    ['','','',''],
+    ['MAU, млн',{f:'Допущения!B4'},{f:'Допущения!B4*(1+Допущения!B5/100)'},{f:'Допущения!B4*(1+Допущения!B5/100)^2'}],
+    ['Активные слушатели, млн',{f:'B3*Допущения!B6/100'},{f:'C3*Допущения!B6/100'},{f:'D3*Допущения!B6/100'}],
+    ['Adoption артистов, %',{f:'Допущения!B10'},{f:'Допущения!B10+(Допущения!B11-Допущения!B10)*0.5'},{f:'Допущения!B11'}],
+    ['Охват аудитории, %',{f:'(1-(1-B5/100)^Допущения!B12)*100'},{f:'(1-(1-C5/100)^Допущения!B12)*100'},{f:'(1-(1-D5/100)^Допущения!B12)*100'}],
+    ['Покупателей, тыс.',{f:'B4*1000000*(B6/100)*(Допущения!B15/100)/1000'},{f:'C4*1000000*(C6/100)*(Допущения!B15/100)/1000'},{f:'D4*1000000*(D6/100)*(Допущения!B15/100)/1000'}],
+    ['Средний чек, руб.',{f:'Допущения!B16'},{f:'Допущения!B16'},{f:'Допущения!B16'}],
+    ['Заказов в год',{f:'Допущения!B17'},{f:'Допущения!B17'},{f:'Допущения!B17'}],
+    ['','','',''],
+    ['GMV, руб.',{f:'B7*1000*B8*B9'},{f:'C7*1000*C8*C9'},{f:'D7*1000*D8*D9'}],
+    ['','','',''],
+    ['Формула GMV:','MAU × % активных × охват × конверсия × чек × заказов','',''],
+    ['Формула охвата:','1 − (1 − adoption%)^N   где N = среднее любимых артистов','',''],
+  ];
+  const ws2=XLSX.utils.aoa_to_sheet(G);
+  ws2['!cols']=[{wch:32},{wch:18},{wch:18},{wch:18}];
+  XLSX.utils.book_append_sheet(WB,ws2,'Расчёт GMV');
+
+  const PL=[
+    ['P&L','Год 1','Год 2','Год 3'],
+    ['','','',''],
+    ['GMV (оборот мерча), руб.',{f:"'Расчёт GMV'!B11"},{f:"'Расчёт GMV'!C11"},{f:"'Расчёт GMV'!D11"}],
+    ['  Комиссия ЯМ, руб.',{f:'B3*Допущения!B20/100'},{f:'C3*Допущения!B20/100'},{f:'D3*Допущения!B20/100'}],
+    ['  Себестоимость товара, руб.',{f:'B3*Допущения!B21/100'},{f:'C3*Допущения!B21/100'},{f:'D3*Допущения!B21/100'}],
+    ['  Логистика + фулфилмент, руб.',{f:'B3*Допущения!B22/100'},{f:'C3*Допущения!B22/100'},{f:'D3*Допущения!B22/100'}],
+    ['  Роялти артистам, руб.',{f:'B3*Допущения!B23/100'},{f:'C3*Допущения!B23/100'},{f:'D3*Допущения!B23/100'}],
+    ['ВАЛОВАЯ ПРИБЫЛЬ, руб.',{f:'B3-B4-B5-B6-B7'},{f:'C3-C4-C5-C6-C7'},{f:'D3-D4-D5-D6-D7'}],
+    ['  Валовая маржа, %',{f:'IF(B3>0,B8/B3*100,0)'},{f:'IF(C3>0,C8/C3*100,0)'},{f:'IF(D3>0,D8/D3*100,0)'}],
+    ['  Операционные расходы, руб.',{f:'Допущения!B26*1000000'},{f:'Допущения!B26*1000000*(1+Допущения!B27/100)'},{f:'Допущения!B26*1000000*(1+Допущения!B27/100)^2'}],
+    ['EBITDA, руб.',{f:'B8-B10'},{f:'C8-C10'},{f:'D8-D10'}],
+    ['','','',''],
+    ['* все суммы в рублях, пересчитываются при изменении листа Допущения','','',''],
+  ];
+  const ws3=XLSX.utils.aoa_to_sheet(PL);
+  ws3['!cols']=[{wch:38},{wch:18},{wch:18},{wch:18}];
+  XLSX.utils.book_append_sheet(WB,ws3,'P&L');
+
+  XLSX.writeFile(WB,'merch_model_ym.xlsx');
+});
+
+recalc();
+</script>
+</body>
+</html>
